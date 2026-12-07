@@ -91,7 +91,7 @@ jobs:
           releaseFiles: jumalnadeuli-${{ env.VN }}-vc${{ env.VC }}-release.aab
           track: production
           status: completed
-          inAppUpdatePriority: 3
+          inAppUpdatePriority: 5
       - name: Remove Play key file
         if: always()
         run: rm -f "$RUNNER_TEMP/play-sa.json"
