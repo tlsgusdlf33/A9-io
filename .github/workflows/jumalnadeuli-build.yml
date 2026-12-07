@@ -80,7 +80,7 @@ jobs:
           SA: ${{ secrets.PLAY_SA_JSON }}
         run: |
           f="$RUNNER_TEMP/play-sa.json"
-          if [ -n "$SA" ]; then printf '%s' "$SA" > "$f"; elif [ -f app/android/signing/play-sa.json ]; then cp app/android/signing/play-sa.json "$f"; fi
+          if [ -n "$SA" ]; then printf '%s' "$SA" > "$f"; elif [ -f app/android/signing/play.json ]; then cp app/android/signing/play.json "$f"; elif [ -f app/android/signing/play-sa.json ]; then cp app/android/signing/play-sa.json "$f"; fi
           if [ -s "$f" ]; then echo "file=$f" >> "$GITHUB_OUTPUT"; echo "플레이 키 있음: 자동 업로드"; else echo "::warning::플레이 키 없음: 자동 업로드 건너뜀"; fi
       - name: Upload to Google Play (production)
         if: steps.play.outputs.file != ''
@@ -111,7 +111,7 @@ jobs:
         working-directory: pubcheck
         run: |
           bad=0
-          f=$(git ls-files | grep -E -i '\.(keystore|jks|p12|pem|key)$|signing\.env$|play-sa\.json$|secrets\.properties$|keystore\.properties$|^android/|jumalnadeuli-.*\.(apk|aab)$' || true)
+          f=$(git ls-files | grep -E -i '\.(keystore|jks|p12|pem|key)$|signing\.env$|play-sa\.json$|play\.json$|secrets\.properties$|keystore\.properties$|^android/|jumalnadeuli-.*\.(apk|aab)$' || true)
           if [ -n "$f" ]; then echo "::error::보안/앱 코드 파일 발견:"; echo "$f"; bad=1; fi
           c=$(git grep -l -I -E 'storePassword=|keyPassword=|UPLOAD_PASS=|github_pat_|ghp_[A-Za-z0-9]{20}|BEGIN (RSA |EC )?PRIVATE KEY|NadeuliPlanner|NadeuliNative' -- . ':!.github/workflows/jumalnadeuli-build.yml' || true)
           if [ -n "$c" ]; then echo "::error::비밀 값/앱 코드 의심 내용 발견:"; echo "$c"; bad=1; fi
