@@ -2,11 +2,11 @@ name: 주말나들이 빌드 (비공개 저장소 코드 사용)
 
 # 코드·서명 키·비밀번호는 비공개 저장소 tlsgusdlf33/A9 에만 있다. 이 파일에는 비밀 값을 적지 않는다.
 # Secrets: A9_TOKEN (fine-grained PAT, tlsgusdlf33/A9 만, Contents 읽기/쓰기)
-# 주간 점검 날짜: 2026-12-07 (Claude 주간 점검이 매주 이 줄을 갱신해 60일 무활동 예약 중지를 막음)
+# 주간 점검 날짜: 2026-12-10 (Claude 주간 점검이 매주 이 줄을 갱신해 60일 무활동 예약 중지를 막음)
 on:
   # 매일 17:00 KST(08:00 UTC): 비공개 저장소 docs/queue/<오늘>.patch 가 있으면 반영·빌드·Play 강제 업데이트 (Claude 토큰 사용 없음)
   schedule:
-    - cron: '0 8 * * *'
+    - cron: '17 8 * * *'
   workflow_dispatch:
     inputs:
       ref:
@@ -39,13 +39,14 @@ jobs:
           BR: ${{ inputs.ref || 'ccr-ca77bf7b-i91fk6' }}
         run: |
           if [ "$EV" != schedule ]; then echo "go=1" >> "$GITHUB_OUTPUT"; exit 0; fi
-          D=$(TZ=Asia/Seoul date +%F); P="docs/queue/$D.patch"
-          if [ ! -f "$P" ]; then echo "오늘($D) 예약 변경 없음: 빌드 안 함"; echo "go=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # 예약 실행이 늦게 돌아 날짜가 넘어가도 빠지지 않게: 오늘까지의 패치를 날짜 순으로 모두 반영
+          D=$(TZ=Asia/Seoul date +%F); L=$(ls docs/queue/*.patch 2>/dev/null | sort | awk -F/ -v d="$D" '{f=$NF; sub(/\.patch$/,"",f); if (f<=d) print}')
+          if [ -z "$L" ]; then echo "오늘($D)까지 예약 변경 없음: 빌드 안 함"; echo "go=0" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "::add-mask::$T"
           git config user.name "jn-bot"; git config user.email "jn-bot@users.noreply.github.com"
-          git am --3way "$P"
+          mkdir -p docs/queue/done
+          for P in $L; do git am --3way "$P"; git mv "$P" docs/queue/done/; done
           perl -pi -e 's/versionCode (\d+)/"versionCode ".($1+1)/e; s/versionName "(\d+)\.(\d+)\.(\d+)"/"versionName \"$1.$2.".($3+1)."\""/e' android/app/build.gradle
-          mkdir -p docs/queue/done; git mv "$P" docs/queue/done/
           git commit -qam "자동 반영 $D (예약 변경 + 버전 올림)"
           git push -q "https://x-access-token:$T@github.com/tlsgusdlf33/A9.git" "HEAD:$BR"
           echo "go=1" >> "$GITHUB_OUTPUT"
