@@ -115,7 +115,7 @@ jobs:
       - name: Publish creator APK for self-update
         working-directory: app/android
         run: |
-          T=$(grep -m1 '^APK_UPDATE_TOKEN=' signing/secrets.properties 2>/dev/null | cut -d= -f2- | tr -d '[:space:]')
+          T=$(grep -m1 -E '^(A9_)?APK_UPDATE_TOKEN=' signing/secrets.properties 2>/dev/null | cut -d= -f2- | tr -d '[:space:]')
           if [ -z "$T" ]; then echo "::warning::APK_UPDATE_TOKEN 없음: 제작자용 자동 업데이트 건너뜀"; exit 0; fi
           echo "::add-mask::$T"
           export GH_TOKEN="$T"
