@@ -130,7 +130,7 @@ jobs:
           SA: ${{ secrets.PLAY_SA_JSON }}
         run: |
           f="$RUNNER_TEMP/play-sa.json"
-          if [ -n "$SA" ]; then printf '%s' "$SA" > "$f"; elif [ -f app/android/signing/play.json ]; then cp app/android/signing/play.json "$f"; elif [ -f app/android/signing/play-sa.json ]; then cp app/android/signing/play-sa.json "$f"; fi
+          if [ -n "$SA" ]; then printf '%s' "$SA" > "$f"; elif [ -f app/android/signing/jumalnadeuli-play.json ]; then cp app/android/signing/jumalnadeuli-play.json "$f"; elif [ -f app/android/signing/play.json ]; then cp app/android/signing/play.json "$f"; elif [ -f app/android/signing/play-sa.json ]; then cp app/android/signing/play-sa.json "$f"; fi
           if [ -s "$f" ]; then echo "file=$f" >> "$GITHUB_OUTPUT"; echo "플레이 키 있음: 자동 업로드"; else echo "::warning::플레이 키 없음: 자동 업로드 건너뜀"; fi
       - name: Upload to Google Play (production)
         if: steps.play.outputs.file != ''
