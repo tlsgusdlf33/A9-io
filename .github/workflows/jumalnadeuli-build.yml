@@ -30,6 +30,7 @@ jobs:
           token: ${{ secrets.A9_TOKEN }}
           path: app
           persist-credentials: false
+          fetch-depth: 0
       - name: Apply queued changes due by today
         id: q
         working-directory: app
