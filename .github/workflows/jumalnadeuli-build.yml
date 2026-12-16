@@ -30,7 +30,7 @@ jobs:
           token: ${{ secrets.A9_TOKEN }}
           path: app
           persist-credentials: false
-      - name: Apply today's queued change (schedule only)
+      - name: Apply queued changes due by today
         id: q
         working-directory: app
         env:
@@ -38,14 +38,14 @@ jobs:
           EV: ${{ github.event_name }}
           BR: ${{ inputs.ref || 'ccr-ca77bf7b-i91fk6' }}
         run: |
-          if [ "$EV" != schedule ]; then echo "go=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           # 예약 실행이 늦게 돌아 날짜가 넘어가도 빠지지 않게: 오늘까지의 패치를 날짜 순으로 모두 반영
           D=$(TZ=Asia/Seoul date +%F); L=$(ls docs/queue/*.patch 2>/dev/null | sort | awk -F/ -v d="$D" '{f=$NF; sub(/\.patch$/,"",f); if (f<=d) print}')
-          if [ -z "$L" ]; then echo "오늘($D)까지 예약 변경 없음: 빌드 안 함"; echo "go=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$L" ]; then [ "$EV" = schedule ] && G=0 || G=1; echo "예약 변경 없음(go=$G)"; echo "go=$G" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "::add-mask::$T"
           git config user.name "jn-bot"; git config user.email "jn-bot@users.noreply.github.com"
           mkdir -p docs/queue/done
-          for P in $L; do git am --3way "$P"; git mv "$P" docs/queue/done/; done
+          for P in $L; do git am --3way "$P"; done
+          git mv $L docs/queue/done/
           perl -pi -e 's/versionCode (\d+)/"versionCode ".($1+1)/e; s/versionName "(\d+)\.(\d+)\.(\d+)"/"versionName \"$1.$2.".($3+1)."\""/e' android/app/build.gradle
           git commit -qam "자동 반영 $D (예약 변경 + 버전 올림)"
           git push -q "https://x-access-token:$T@github.com/tlsgusdlf33/A9.git" "HEAD:$BR"
