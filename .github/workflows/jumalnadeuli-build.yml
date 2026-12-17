@@ -2,7 +2,7 @@ name: 주말나들이 빌드 (비공개 저장소 코드 사용)
 
 # 코드·서명 키·비밀번호는 비공개 저장소 tlsgusdlf33/A9 에만 있다. 이 파일에는 비밀 값을 적지 않는다.
 # Secrets: A9_TOKEN (fine-grained PAT, tlsgusdlf33/A9 만, Contents 읽기/쓰기)
-# 주간 점검 날짜: 2026-12-10 (Claude 주간 점검이 매주 이 줄을 갱신해 60일 무활동 예약 중지를 막음)
+# 주간 점검 날짜: 2026-12-17
 on:
   # 매일 17:00 KST(08:00 UTC): 비공개 저장소 docs/queue/<오늘>.patch 가 있으면 반영·빌드·Play 강제 업데이트 (Claude 토큰 사용 없음)
   schedule:
